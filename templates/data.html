@@ -1,0 +1,207 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h2 class="fw-bold" style="color: #355c7d">User Data</h2>
+  <button type="button" class="btn btn-info fw-bold" style="color: #355c7d" data-bs-toggle="modal" data-bs-target="#addUserModal">Add</button>
+</div>
+
+<!-- Modal -->
+<div class="modal fade" id="addUserModal" tabindex="-1" aria-labelledby="addUserModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+
+      <form id="userForm" novalidate>
+        <div class="modal-header">
+          <h5 class="modal-title">Add User</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+
+          <div class="mb-3">
+            <label class="form-label">Name <span class="text-danger">*</span></label>
+            <input type="text" name="name" class="form-control" required
+                   pattern="^[A-Za-z\s]{2,}$"
+                   title="Name must be at least 2 characters and contain only letters and spaces">
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Email <span class="text-danger">*</span></label>
+            <input type="email" name="email" class="form-control" required
+                   pattern="^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$"
+                   title="Please enter a valid email address (e.g., user@example.com)">
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Status <span class="text-danger">*</span></label>
+            <select name="status" class="form-control" required>
+              <option value="">-- Select Status --</option>
+              <option value="0">0 - Inactive</option>
+              <option value="1">1 - Active</option>
+              <option value="2">2 - Pending</option>
+            </select>
+          </div>
+
+        </div>
+        <div class="modal-footer">
+          <button type="submit" class="btn btn-success">Save</button>
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+        </div>
+      </form>
+
+    </div>
+  </div>
+</div>
+
+<table id="userTable" class="table table-striped table-success">
+  <thead>
+    <tr >
+      <th class="text-center">ID</th>
+      <th class="text-center">Name</th>
+      <th class="text-center">Email</th>
+      <th class="text-center">Status</th>
+    </tr>
+  </thead>
+  <tbody class="text-center"></tbody>
+</table>
+
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="https://cdn.datatables.net/2.3.2/js/dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/2.3.2/js/dataTables.bootstrap5.min.js"></script>
+<script src="{{ url_for('static', filename='js/jquery.validate.min.js') }}"></script>
+<script src="{{ url_for('static', filename='js/additional-methods.min.js') }}"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<script>
+  $.validator.addMethod("pattern", function(value, element, pattern) {
+    if (this.optional(element)) return true;
+    if (typeof pattern === "string") pattern = new RegExp(pattern);
+    return pattern.test(value);
+  }, "Invalid format.");
+
+  $(document).ready(function () {
+    $("#userForm").validate({
+      rules: {
+        name: {
+          required: true,
+          minlength: 2,
+          pattern: /^[A-Za-z\s]+$/
+        },
+        email: {
+          required: true,
+          email: true,
+          pattern: /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/
+        },
+        status: {
+          required: true,
+          pattern: /^[0-2]$/
+        }
+      },
+      messages: {
+        name: {
+          required: "Please enter a name",
+          minlength: "Name must be at least 2 characters long",
+          pattern: "Name must contain only letters and spaces"
+        },
+        email: {
+          required: "Please enter an email",
+          email: "Please enter a valid email",
+          pattern: "Email format is invalid"
+        },
+        status: {
+          required: "Please select a status",
+          pattern: "Status must be 0, 1, or 2"
+        }
+      },
+      errorElement: "div",
+      errorClass: "error",
+      highlight: function (element) {
+        $(element).addClass("is-invalid").removeClass("is-valid");
+      },
+      unhighlight: function (element) {
+        $(element).removeClass("is-invalid").addClass("is-valid");
+      },
+      submitHandler: function (form) {
+        const formData = {
+          name: $(form).find('[name="name"]').val().trim(),
+          email: $(form).find('[name="email"]').val().trim(),
+          status: $(form).find('[name="status"]').val()
+        };
+
+        $.ajax({
+          type: "POST",
+          url: "/api/users",
+          contentType: "application/json",
+          data: JSON.stringify(formData),
+          success: function () {
+            Swal.fire({
+              icon: 'success',
+              title: 'User Added!',
+              text: 'The user has been successfully added.',
+              confirmButtonColor: '#3085d6',
+            }).then(() => {
+              $('#addUserModal').modal('hide');
+              $('#userForm')[0].reset();
+              $('#userForm').find('.form-control').removeClass('is-valid is-invalid');
+              $('#userTable').DataTable().ajax.reload(null, false);
+            });
+          },
+          error: function (xhr) {
+            if (xhr.status === 409) {
+              Swal.fire({
+                icon: 'error',
+                title: 'Duplicate Email Detected',
+                text: 'This email is already registered. Please use a different one.',
+                confirmButtonColor: '#d33',
+              });
+            } else {
+              Swal.fire({
+                icon: 'error',
+                title: 'Error',
+                text: 'Something went wrong. Please try again.',
+              });
+            }
+          }
+        });
+      }
+    });
+
+    $('#userTable').DataTable({
+      ajax: {
+        url: '/api/users',
+        dataSrc: ''
+      },
+      columns: [
+        { data: 'id' },
+        { data: 'name' },
+        { data: 'email' },
+        {
+          data: 'status',
+          render: function (data, type, row) {
+            switch (parseInt(data)) {
+              case 0: return 'Inactive';
+              case 1: return 'Active';
+              case 2: return 'Pending';
+              default: return 'Unknown';
+            }
+          }
+        }
+      ]
+    });
+  });
+</script>
+
+<style>
+  .error {
+    color: red;
+    font-size: 0.875rem;
+    margin-top: 0.25rem;
+    display: block;
+  }
+
+  .form-label > .text-danger {
+    margin-left: 4px;
+  }
+</style>
+
+{% endblock %}

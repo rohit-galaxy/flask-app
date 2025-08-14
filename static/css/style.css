@@ -1,0 +1,45 @@
+body{
+    font-family: 'Segoe UI', sans-serif;
+    background-color: #f6f6f6;
+}
+
+.content-section{
+    background-color: #F6F6F6;
+    padding-bottom: 40px;
+    border-radius: 10px;
+    /* box-shadow: 0 0 10px rgba(0, 0, 0, 0.1); */
+}
+.contact-form{
+    max-width: 500px;
+    margin: 0 auto;
+    background-color: #CBF1F5;
+}
+
+.form-label{
+    font-weight: 500;
+}
+
+.btn-primary{
+    background-color: #6c757d;
+    border-color: #6c757d;
+}
+
+.btn-primary:hover{
+    background-color: #5a6268;
+    border-color: #5a6268;
+}
+
+.contact-info{
+    color: #6c757d;
+}
+.required-asterisk {
+    color: red;
+    font-weight: bold;
+    margin-left: 4px;
+}
+.error {
+    color: red;
+    font-size: 0.875rem;
+    margin-top: 0.25rem;
+    display: block;
+}

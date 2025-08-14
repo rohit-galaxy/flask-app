@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="row align-items-center">
+    <div class="col-md-6 mb-4 mb-md-0">
+      <img src="{{ url_for('static', filename='images/teamwork.svg') }}" class="img-fluid" alt="Teamwork Illustration">
+    </div>
+    <div class="col-md-6">
+      <h2 class="display-5 fw-bold " style="color: #355C7D;">About Us</h2>
+      <p class="lead text-muted">We are passionate developers building modern, scalable web apps using Flask and Bootstrap 5.</p>
+      <p class="text-muted">With clean architecture and responsive design, we aim to deliver the best web experiences.</p>
+    </div>
+  </div>
+</div>
+{% endblock %}
